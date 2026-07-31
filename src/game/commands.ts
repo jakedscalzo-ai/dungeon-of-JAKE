@@ -8,6 +8,17 @@ const commandHandlers: Record<string, CommandHandler> = {
   }),
 
   q: (context) => {
+    if (context.isFinalRoom) {
+      if (context.isNextToFinalGate) {
+        return {
+          message: 'You type :q beside the open gate. The prison releases you.',
+          escaped: true,
+        }
+      }
+
+      return { message: 'The final gate is open. Stand next to it, then use :q.' }
+    }
+
     if (context.doorUnlocked) {
       return {
         message:

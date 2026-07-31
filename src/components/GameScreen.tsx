@@ -268,6 +268,7 @@ export default function GameScreen() {
   const [message, setMessage] = useState(gameIntroMessage)
   const [isDead, setIsDead] = useState(false)
   const [hasEscaped, setHasEscaped] = useState(false)
+  const [hasSeenFinalRoom, setHasSeenFinalRoom] = useState(false)
   const [playerAnimation, setPlayerAnimation] = useState<PlayerAnimation>({
     mode: 'idle',
     frame: 0,
@@ -376,6 +377,7 @@ export default function GameScreen() {
   const canUnlockDoor =
     keyCount > 0 && adjacentLockedDoor !== null && canUnlockDoorFromCurrentSide(currentRoomId, adjacentLockedDoor)
   const canOpenChest = Boolean(getAdjacentChestPosition())
+  const isNextToFinalGate = Boolean(getAdjacentFinalGatePosition())
   const LEVEL_SELECT_DEFAULT_TEXT = `LEVEL ${currentLevel} COMPLETE!`
   const [mapScale, setMapScale] = useState(1)
   const isDojoRoom = currentRoomId === TRAINING_DOJO_ID
@@ -1520,7 +1522,7 @@ export default function GameScreen() {
   }
 
   function isBowBlockedTile(tile: string) {
-    return tile === '#' || tile === 'D' || tile === 'S' || tile === 'A' || tile === 'W' || tile === 'B'
+    return tile === '#' || tile === 'D' || tile === 'S' || tile === 'A' || tile === 'W' || tile === 'B' || tile === 'E'
   }
 
   function getStraightBowPath(target: Position) {
@@ -1699,6 +1701,7 @@ export default function GameScreen() {
     if (tile === 'S') return true
     if (tile === 'A') return true
     if (tile === 'W') return true
+    if (tile === 'E') return true
     if (tile === 'D' && isDoorLocked(currentRoomId, position)) return true
     if (tile === 'C' && !isCatDefeated(position)) return true
     return false
@@ -2493,16 +2496,12 @@ export default function GameScreen() {
   }, [currentRoomId, secretTeleporterInRoom1])
 
   useEffect(() => {
-    if (!isFinalRoom || hasEscaped || isTransitioning) return
+    if (!isFinalRoom || hasSeenFinalRoom || isTransitioning) return
 
-    setHasEscaped(true)
-    setMode('normal')
-    setShowInventory(false)
-    setShowShop(false)
-    setPlayerAnimation({ mode: 'victory', frame: 0, expiresAt: Date.now() + PLAYER_DURATIONS.victory })
+    setHasSeenFinalRoom(true)
     spawnParticles('glow', player.x, player.y, 24)
-    addMessage('You reached the final room. The prison opens. You win.')
-  }, [hasEscaped, isFinalRoom, isTransitioning, player.x, player.y])
+    addMessage('You reached the final room. Find the open gate, stand next to it, and use :q.')
+  }, [hasSeenFinalRoom, isFinalRoom, isTransitioning, player.x, player.y])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -2896,6 +2895,13 @@ export default function GameScreen() {
       addMessage('The door is locked. Find the key.')
       setPlayerAnimation({ mode: 'bump', frame: 0, expiresAt: Date.now() + PLAYER_DURATIONS.bump })
       spawnParticles('debris', player.x, player.y, 4)
+      return
+    }
+
+    if (nextTile === 'E') {
+      addMessage('The final gate is open. Stand beside it and use :q.')
+      setPlayerAnimation({ mode: 'victory', frame: 0, expiresAt: Date.now() + PLAYER_DURATIONS.victory })
+      spawnParticles('glow', next.x, next.y, 8)
       return
     }
 
@@ -3666,6 +3672,7 @@ export default function GameScreen() {
     setSecretVerticalSpecialBlockByRoom({})
     setIsDead(false)
     setHasEscaped(false)
+    setHasSeenFinalRoom(false)
     setShowHelp(true)
     setMessages([messageText])
     setMessage(messageText)
@@ -3756,6 +3763,21 @@ export default function GameScreen() {
     ]
 
     return adjacentTiles.find((position) => getTileAt(roomState, position.x, position.y) === 'B') ?? null
+  }
+
+  function getAdjacentFinalGatePosition() {
+    if (currentRoomId !== ROOM3_LEVEL5_ID) {
+      return null
+    }
+
+    const adjacentTiles: Position[] = [
+      { x: player.x - 1, y: player.y },
+      { x: player.x + 1, y: player.y },
+      { x: player.x, y: player.y - 1 },
+      { x: player.x, y: player.y + 1 },
+    ]
+
+    return adjacentTiles.find((position) => getTileAt(roomState, position.x, position.y) === 'E') ?? null
   }
 
   function openChest(chestPosition: Position) {
@@ -3865,7 +3887,7 @@ export default function GameScreen() {
     if (event.key === 'Enter') {
       event.preventDefault()
       const normalizedCommand = commandInput.trim().toLowerCase()
-      const result = runCommand(commandInput, { doorUnlocked })
+      const result = runCommand(commandInput, { doorUnlocked, isFinalRoom, isNextToFinalGate })
       const openedLevelSelect = applyCommandEffects(result)
 
       if (normalizedCommand === 'telnet level2') {
@@ -4089,6 +4111,10 @@ export default function GameScreen() {
       return 'tile-final-banner'
     }
 
+    if (tile === 'final-gate') {
+      return 'tile-final-gate'
+    }
+
     if (tile === 'cat') {
       const isDefeated = isCatDefeated({ x, y })
       const hits = getCatHits({ x, y })
@@ -4212,6 +4238,9 @@ export default function GameScreen() {
           {isDamageFlashActive ? <div className="damage-flash" aria-hidden="true" /> : null}
           {canUnlockDoor ? <div className="unlock-hint">Press U to unlock the door</div> : null}
           {canOpenChest ? <div className="unlock-hint chest-open-hint">Press U to open chest</div> : null}
+          {isFinalRoom && isNextToFinalGate && !hasEscaped ? (
+            <div className="unlock-hint final-gate-hint">Type :q to escape</div>
+          ) : null}
           <div className="dojo-heart-hud" aria-label="Player hearts">
             {getHeartStates().map((heart, index) => (
               <span key={`heart-${index}`} className={`heart heart-${heart}`} aria-hidden="true" />

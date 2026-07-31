@@ -7,6 +7,8 @@ export type Position = {
 
 export type CommandContext = {
   doorUnlocked: boolean
+  isFinalRoom?: boolean
+  isNextToFinalGate?: boolean
 }
 
 export type CommandEffect =

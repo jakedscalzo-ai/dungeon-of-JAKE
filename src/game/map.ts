@@ -21,6 +21,7 @@ export type TileType =
   | 'final-glow'
   | 'final-rune'
   | 'final-banner'
+  | 'final-gate'
 
 export type DungeonMap = RawTile[][]
 export type RoomId = number
@@ -589,7 +590,7 @@ const ROOM3_LEVEL5_LAYOUT: string[] = [
   '######...#..M..M..#...######.#',
   '#........#..MMMM..#.........R#',
   '#..R.....####FF####.....R....#',
-  '#...........GFFG............#',
+  '#...........GFFG.............#',
   '#..G.....####FF####.....G....#',
   '#........#..MMMM..#..........#',
   '######...#..M..M..#...######.#',
@@ -598,7 +599,7 @@ const ROOM3_LEVEL5_LAYOUT: string[] = [
   '#....#...#........#...#......#',
   '#.####...##########...####...#',
   '#......G....R....G....R......#',
-  '#............R...............#',
+  '#............R..............E#',
   '##############################',
 ]
 
@@ -1271,6 +1272,7 @@ export function buildMapCellsWithVisibility(
       if (cell === 'G') return 'final-glow'
       if (cell === 'R') return 'final-rune'
       if (cell === 'M') return 'final-banner'
+      if (cell === 'E') return 'final-gate'
       if (cell === 'D') return 'door-locked'
       if (cell === 'O') return 'door-open'
       return 'floor'
@@ -1300,6 +1302,7 @@ export function drawMap(
           if (tile === 'final-glow') return 'G'
           if (tile === 'final-rune') return 'R'
           if (tile === 'final-banner') return 'M'
+          if (tile === 'final-gate') return 'E'
           if (tile === 'door-locked') return 'D'
           if (tile === 'door-open') return 'O'
           return '.'
