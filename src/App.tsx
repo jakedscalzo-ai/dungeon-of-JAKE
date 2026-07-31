@@ -11,6 +11,7 @@ type IntroScreenState = 'title' | 'story' | 'game'
 
 export default function App() {
   const [introState, setIntroState] = useState<IntroScreenState>('title')
+  const [gameSessionId, setGameSessionId] = useState(0)
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -19,6 +20,7 @@ export default function App() {
         setIntroState('story')
       } else if (introState === 'story') {
         setIntroState('game')
+        setGameSessionId((current) => current + 1)
       }
     }
 
@@ -32,7 +34,7 @@ export default function App() {
   return (
     <TerminalFrame>
       {introState === 'game' ? (
-        <GameScreen />
+        <GameScreen key={gameSessionId} />
       ) : (
         <section className="title-screen">
           <p className="boot-line">/usr/games/dungeon-of-vim</p>

@@ -1,44 +1,75 @@
 import type { CommandContext, CommandResult } from './types'
 
-export function runCommand(rawCommand: string, context: CommandContext): CommandResult {
-  const command = rawCommand.trim().toLowerCase()
+type CommandHandler = (context: CommandContext) => CommandResult
 
-  if (command === 'w') {
-    return { message: 'Game saved.' }
-  }
+const commandHandlers: Record<string, CommandHandler> = {
+  w: () => ({
+    message: 'Game saved.',
+  }),
 
-  if (command === 'q') {
+  q: (context) => {
     if (context.doorUnlocked) {
       return {
-        message: 'The door opens. You are not free yet, but you have escaped the first cell.',
+        message:
+          'You slip past the unlocked door and leave the first cell behind.',
         escaped: true,
       }
     }
 
-    return { message: 'The door is still locked.' }
-  }
+    return { message: 'The door remains locked. Use u at the door tile.' }
+  },
 
-  if (command === 'restart') {
-    return { message: 'The game restarts from the beginning.', shouldRestart: true }
-  }
+  restart: () => ({
+    message: 'The game restarts from the beginning.',
+    shouldRestart: true,
+  }),
 
-  if (command === 'e intro') {
-    return {
-      message: 'Opened intro.',
-      showIntro: true,
-    }
-  }
+  'e intro': () => ({
+    message: 'Opened intro.',
+    showIntro: true,
+  }),
 
-  if (command === 'telnet level2') {
-    return {
-      message: 'You tried telnet. The dungeon noticed. Telnet is insecure. You died.',
-      isTrap: true,
-    }
+  'telnet level2': () => ({
+    message: 'You tried telnet. It was insecure. You died.',
+    isTrap: true,
+  }),
+
+  'skip level': () => ({
+    message: 'Choose a level to skip to.',
+    effects: [
+      {
+        type: 'unlockLevels',
+        levels: [2, 3, 4, 5],
+      },
+      {
+        type: 'openLevelSelect',
+        selectedLevel: 5,
+      },
+    ],
+  }),
+
+  'skip room': () => ({
+    message: 'Choose a room to skip to.',
+    effects: [
+      {
+        type: 'openRoomSelect',
+      },
+    ],
+  }),
+}
+
+export function runCommand(rawCommand: string, context: CommandContext): CommandResult {
+  const command = rawCommand.trim().toLowerCase()
+  const handler = commandHandlers[command]
+  if (handler) {
+    return handler(context)
   }
 
   if (command.length === 0) {
     return { message: 'No command entered.' }
   }
 
-  return { message: `Unknown command: ${rawCommand}. Try :w, :q, :e intro, :telnet level2, or :restart.` }
+  return {
+    message: `Unknown command: ${rawCommand}. Try :w, :q, :e intro, :telnet level2, :skip level, :skip room, or :restart.`,
+  }
 }

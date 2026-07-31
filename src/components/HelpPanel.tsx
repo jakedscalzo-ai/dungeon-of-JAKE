@@ -3,11 +3,10 @@ import { futureProgressionMessages } from '../game/narrative'
 type HelpPanelProps = {
   showHelp: boolean
   playerHealth: number
-  mouseHealth: number
   messages: string[]
 }
 
-export default function HelpPanel({ showHelp, playerHealth, mouseHealth, messages }: HelpPanelProps) {
+export default function HelpPanel({ showHelp, playerHealth, messages }: HelpPanelProps) {
   return (
     <aside className="side-panel">
       {showHelp ? (
@@ -20,7 +19,6 @@ export default function HelpPanel({ showHelp, playerHealth, mouseHealth, message
               <li>j - move down</li>
               <li>k - move up</li>
               <li>l - move right</li>
-              <li>x - strike an adjacent enemy</li>
             </ul>
           </section>
           <section className="side-section">
@@ -34,6 +32,13 @@ export default function HelpPanel({ showHelp, playerHealth, mouseHealth, message
               <li>:e intro - reread this story.</li>
               <li>:telnet level2 - a bad idea (it hurts).</li>
               <li>:restart - restart the game.</li>
+            </ul>
+          </section>
+          <section className="help-section">
+            <h3>Room interactions</h3>
+            <ul>
+              <li>u - unlock the locked door when standing next to it and carrying the key.</li>
+              <li>x - attack the cat when you are standing next to it.</li>
             </ul>
           </section>
           <section className="help-section">
@@ -56,14 +61,12 @@ export default function HelpPanel({ showHelp, playerHealth, mouseHealth, message
         <section className="side-section">
           <h2>Commands</h2>
           <p>Press ? to show help.</p>
-          <p>Find your way out without touching the mouse.</p>
         </section>
       )}
 
       <section className="side-section">
         <h2>Health</h2>
         <p>Player: {playerHealth}</p>
-        <p>Mouse: {mouseHealth}</p>
       </section>
 
       <section className="side-section message-log">
